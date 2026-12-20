@@ -1203,3 +1203,90 @@ header #form57{grid-area:1/3;margin:0}
  #home #watchGL{padding:8px;gap:6px}
  #home #watchGL .titleGL{max-width:52%}
 }
+
+/* Shared screen typography. The same properties cascade into Ask the Ledger.
+   Keep display figures, the home question and the chat masthead independent. */
+@media screen {
+ :root{
+  --gl-title:clamp(2.125rem,4.45vw,3.4375rem);
+  --gl-section:clamp(1.625rem,3.1vw,2.125rem);
+  --gl-sub:clamp(1.375rem,2.4vw,1.625rem);
+  --gl-intro:1.25rem;
+  --gl-body:1.0625rem;
+  --gl-control:1rem;
+  --gl-action:.9375rem;
+  --gl-table:1rem;
+  --gl-note:.875rem;
+  --gl-axis:.8125rem;
+  --gl-tag:.75rem
+ }
+ @media(max-width:56.25rem){
+  :root{--gl-intro:1.0625rem;--gl-body:1rem;--gl-table:.875rem}
+ }
+ @media(max-width:22.5rem){:root{--gl-table:.8125rem}}
+ body{font-size:var(--gl-body)}
+ header .wrap small{font-size:var(--gl-tag)}
+ #main24 .page:not(#home) h1{font-size:var(--gl-title);line-height:1.1;overflow-wrap:anywhere}
+ #main24 .page h2,#main24 #account44 #basis40 h2{font-size:var(--gl-section);line-height:1.15}
+ #main24 #account44 :is(#excluded44,#fixed39,#compare44,#count39)>h3,
+ #main24 #build #impact h3,#main24 .page h3,#main24 #account44 #yearTitle44,#main24 #account44 :is(#health39,#tax39)>summary{font-size:var(--gl-sub);line-height:1.2}
+ #main24 .page :is(.level52,.support60) h3{font-size:var(--gl-body)}
+ #main24 .page p:not(.cap,.note,.p39-note,.fine44,.big,.finding57,.debt54,.scope66,.lead,.split49,.measure62,.source62,.head54){
+  font-size:var(--gl-body);line-height:1.5
+ }
+ #main24 .page p.lead{font-size:var(--gl-intro);line-height:1.48}
+ #main24 #home .copy29 p:not(.lead){font-size:var(--gl-body);line-height:1.5}
+ #main24 #home .copy29 p.lead{font-size:var(--gl-intro)}
+ #main24 .page :is(.note,.p39-note,.fine44,.scope66,figcaption,.measure62,.source62,.cite44,.p39-key){
+  font-size:var(--gl-note);line-height:1.45
+ }
+ #main24 .page .cap:not(.cap62){font-size:var(--gl-tag)}
+ #main24 .page :is(.jump44,.jump66) a{font-size:var(--gl-note)}
+ #main24 .page :is(.jump44,.jump66){flex-wrap:wrap}
+ #main24 .page :is(input:not([type=range]),select,textarea),header #query57,#main24 #account44 #test44{font-size:var(--gl-control)}
+ #main24 .page :is(.controls57,.controls54,.bar44,.exact64) label{font-size:var(--gl-action)}
+ #main24 .page :is(.actions,.share62,.bar44) button,#main24 #clear,#main24 #undo49{font-size:var(--gl-action);white-space:normal;line-height:1.3}
+ #main24 .page .switch28 button{font-size:var(--gl-note);line-height:1.25;white-space:normal;min-width:0}
+ #main24 #build #ways19 button,#main24 #build #ways19 button span{font-size:var(--gl-action)}
+ #main24 #build #ways19 button b{font-size:var(--gl-control)}
+ #main24 #build .end49{font-size:var(--gl-note)}
+ @media(max-width:900px){
+  #main24 #build #ways19 button{grid-template-columns:minmax(7.1rem,34%) minmax(0,1fr)}
+ }
+ @media(max-width:23.25rem){
+  #main24 #build #ways19 button{display:block}
+  #main24 #build #ways19 button :is(b,span){display:block;margin:2px 0}
+ }
+ #main24 .page table :is(th,td){font-size:var(--gl-table);line-height:1.38}
+ #main24 #build :is(#options52,#money62,#summary19,#impact,#reuse18,#path20) table :is(th,td){font-size:var(--gl-table)}
+ #main24 #build #money62 #impact table tr :is(td,th){font-size:var(--gl-table)}
+ #main24 #build :is(#money62 #impact,#reuse18) .scroll table{table-layout:auto;min-width:min-content}
+ #main24 #build :is(#money62 #impact,#reuse18) .scroll table tr th{overflow-wrap:normal;hyphens:auto}
+ #main24 #build #money62 #impact table tr :is(th,td)+:is(th,td){padding-left:7px}
+ #main24 .page :is(.scroll,.p39-scroll,.p39-table){overflow-x:auto;max-width:100%}
+ #main24 .page :is(.scroll,.p39-scroll) table{min-width:min-content}
+ #main24 .page :is(.scroll,.p39-scroll) td{overflow-wrap:normal;word-break:normal}
+ #main24 .page :is(.scroll,.p39-scroll) th{overflow-wrap:normal;hyphens:auto}
+ #main24 #account44 #book44 :is(.cols44,.title44,.val44){font-size:var(--gl-table)}
+ /* The SVG coordinates scale with their containers. Keep dates readable
+    when the viewBox is reduced and constrain excessive desktop expansion. */
+ #main24 :is(#path20,#trajectoryBody,#main21Body,#profile21Body,#research21Body){container-type:inline-size}
+ #main24 :is(#path20,#trajectoryBody,#main21Body,#profile21Body,#research21Body) svg{display:block;max-width:30rem;margin-inline:auto}
+ #path20 svg text{font-size:15px}
+ .balance28 svg text{font-size:16px}
+ @container (max-width:350px){
+   #path20 svg text{font-size:16px}
+   .balance28 svg text{font-size:17px}
+ }
+ @container (max-width:310px){
+   #path20 svg text{font-size:18px}
+   .balance28 svg text{font-size:18px;letter-spacing:-.015em}
+   .balance28 svg text:not([stroke]){font-size:19px}
+ }
+ @container (min-width:390px){
+   #path20 svg text,.balance28 svg text{font-size:14px}
+ }
+ @container (min-width:445px){
+   #path20 svg text,.balance28 svg text{font-size:12px}
+ }
+}

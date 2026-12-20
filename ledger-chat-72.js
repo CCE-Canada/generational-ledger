@@ -164,6 +164,16 @@ dialog p,dialog label{display:block;margin-top:15px}
 @media(max-width:380px){nav .wrap{grid-template-columns:1.12fr 1.16fr .88fr}.composer textarea{font-size:1rem}.actions{gap:9px}.actions svg{display:none}}
 @media(max-width:720px){nav a[aria-current]{border:1px solid #e3e7ea;box-shadow:inset 0 -3px #b3343c}nav a:hover{border-color:#e3e7ea;background:#edf3f7}}
 @media(max-width:450px){.composer textarea{font-size:1rem}.footnote button{min-height:28px}}
+
+/* Inherit the Ledger's type scale across the shadow boundary. */
+.welcome>p{font-size:var(--gl-intro,1.0625rem);line-height:1.48}
+.reply,.user,.starters{font-size:var(--gl-body,1rem)}
+.reply h2{font-size:var(--gl-section,1.625rem);line-height:1.15}
+.composer textarea,.chart h3{font-size:var(--gl-control,1rem)}
+.chart,summary,.actions,.copy,.retry,.followups button,.threadbar button,.speaker{font-size:var(--gl-action,.9375rem)}
+table{font-size:var(--gl-table,.875rem)}
+.footnote,.chart p.fine,.fine,.reply .fine,.scope,.sourcebody,.outside details,.tabs button,.explanation span,.external{font-size:var(--gl-note,.875rem)}
+@media(max-width:23.25rem){.tabs{gap:3px}.tabs button{font-size:var(--gl-axis,.8125rem)}.actions{gap:8px;font-size:var(--gl-note,.875rem)}}
 `;var lh=Sa(Ju()),En;window.startLedgerChat=(e,a,t)=>{En?.unmount();let l=e.shadowRoot||e.attachShadow({mode:"open"}),u=document.createElement("style");u.textContent=ah.replace(":root",":host")+`
 :host{display:block;background:transparent;--paper:#faf9f4}.page{width:100%;max-width:775px}.threadbar{z-index:2}.welcome h1{font-size:clamp(2.4rem,8vw,4.6rem)}.footnote{padding-inline:3px}.threadbar h1{min-width:0}.threadbar button{flex-shrink:0}.user>div,p,.cite{overflow-wrap:anywhere}.dock{padding-bottom:max(5px,env(safe-area-inset-bottom))}`;let o=document.createElement("div");l.replaceChildren(u,o),En=(0,th.createRoot)(o),En.render((0,lh.jsx)(zn,{initialText:a,classic:t}))};})();
 /*! Bundled license information:
