@@ -1372,12 +1372,7 @@ function budget(){
  }
  el('pin').onclick=()=>{pinned=q;budget();el('compared').scrollIntoView();focus24(el('headingPair27'))}
  links26(q)
- const liveURL=urlFor('build',{...q,view:el('view20').value})
- if(planReady&&location.protocol.startsWith('http')&&/^#(build|policy)\?/.test(location.hash)){
- clearTimeout(planTimer)
- const fromURL=location.href
- planTimer=setTimeout(()=>{if(location.href===fromURL)history.replaceState(null,'',liveURL.slice(liveURL.indexOf('#')))},180)
- }
+ if(planReady && online66 && main66.contains(el('build')))syncBudget66()
  shareBudget64(q,rows)
  el('savePlan').onclick=()=>csvFile('Ledger-plan.csv',[
  ['Population','OAS threshold','Recovery rate %','Health productivity %','Health %','Education %','OAS and GIS %','Child %','EI %','Earnings %','Bill %','Balance rule','Tax fraction %','Real interest %','Offset %','OAS status','Caution'],
@@ -1661,6 +1656,20 @@ function init57(){
  search57('')
 }
 
+function syncBudget66(){
+ clearTimeout(planTimer)
+ const original=location.href
+ const anchor=location.hash.slice(1).split('?')[0]||'build'
+ const share=planLink64(getQ(),el('view20').value)
+ const next='/budget/#'+(owner66(anchor)==='build'?anchor:'build')+'?'+share.split('?')[1]
+ const update=()=>{
+   if(location.href!==original||location.pathname+location.hash===next)return
+   history.replaceState(null,'',next)
+   routed66=location.href
+ }
+ if(document.activeElement?.type==='range')planTimer=setTimeout(update,150)
+ else update()
+}
 function initRoute66(){
  if(online66)window.addEventListener('popstate',onHistory66)
  window.addEventListener('hashchange',onHistory66)
@@ -1691,6 +1700,7 @@ function route(){
  else if(['aging66','children66','younger66'].includes(page.id)){if(key==='mix27'&&[2030,2040,2050].includes(+params.get('at')))el('year27').value=params.get('at');el('researchPath').value=s;el('threshold').value=params.get('t')||50;el('extended21').open=params.get('extended')==='1';study()}
  if(page.id==='build'){if(['debt','net','cash'].includes(params.get('view')))el('view20').value=params.get('view');const j=approaches.findIndex(v=>v.key===params.get('start'));if(j<0)loadPlan(params);else apply16({...approaches[j],v:18},j===4?0:j===0?2:6)}
  }
+ if(page.id==='build'&&planReady&&!arg&&hasBudget66())syncBudget66()
  if(page.id==='research'||page.dataset.section==='research'){
   if(key==='experiment54'&&arg)restore54(params)
   if(key==='research')el('propose').open=false
@@ -1881,7 +1891,8 @@ function pairPreview53(){
 el('studyPath53').onchange=()=>{el('researchPath').value=el('studyPath53').value;study()}
 pairPreview53()
 
-let planTimer,planReady=false;initHealth23();initStudent23();el('group25').onchange=el('rule25').onchange=showStudy25;initRoute66();study();apply16({},0);init54();init57();route();init28();planReady=true
+function hasBudget66(){return JSON.stringify(getQ())!==initialBudget66||el('view20').value!=='net'}
+let initialBudget66,planTimer,planReady=false;initHealth23();initStudent23();el('group25').onchange=el('rule25').onchange=showStudy25;initRoute66();study();apply16({},0);initialBudget66=JSON.stringify(getQ());init54();init57();route();init28();planReady=true
 el('home').setAttribute('data-ready','yes')
 el('offline30').remove?.()
 
