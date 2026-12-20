@@ -2155,3 +2155,72 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  new MutationObserver(()=>{if(!page.isConnected){classic=false;failed=false}display()}).observe(main66,{childList:true})
  display()
 })()
+
+;
+// Aggregate daily usage. Only a local date is stored, never a visitor ID.
+(function ledgerCounts(){
+ if(!['generationalledger.ca','www.generationalledger.ca'].includes(location.hostname)||navigator.globalPrivacyControl||navigator.doNotTrack==='1'||/bot\b|crawler|spider|HeadlessChrome|preview/i.test(navigator.userAgent))return
+ const endpoint='https://ledger-research-service.nuttyhoopoe4.chatgpt.site/api/count'
+ const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'})
+ let page='',start=null,channel='direct',edited=false,finished=false,seen=''
+ try{
+  const host=document.referrer?new URL(document.referrer).hostname:''
+  const tag=new URLSearchParams(location.search).get('utm_source')||''
+  const source=(tag||host).toLowerCase()
+  if(source)channel=/(^|\.)(x|twitter|x\.com|twitter\.com|t\.co)$/.test(source)?'x':
+   /(^|\.)(thehub\.ca|thehub|hub)$/.test(source)?'hub':
+   /(^|\.)(google|bing|duckduckgo|yahoo)(\.|$)/.test(source)?'search':
+   /(^|\.)(facebook|linkedin|reddit|instagram)(\.|$)/.test(source)?'social':
+   /(^|\.)generationalledger\.ca$/.test(source)?'internal':'other'
+ }catch{}
+ function send(type,...args){
+  if(!page)return
+  try{fetch(endpoint,{method:'POST',body:[type,page,...args].join('|'),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})}catch{}
+ }
+ function flush(){
+  if(start===null)return
+  const elapsed=Math.min(120,Math.round((performance.now()-start)/1000))
+  if(elapsed>0)send('time',elapsed)
+  start=null
+ }
+ function watch(){
+  const next=main66.querySelector('.page')?.id
+  if(!next||!Object.hasOwn(info66,next)||document.hidden){flush();return}
+  if(next!==page){
+   flush()
+   page=next
+   edited=finished=false
+   const day=dayFormat.format(new Date())
+   let unique=0
+   try{
+    if(seen!==day&&localStorage.getItem('ledger.countDay')!==day){
+     localStorage.setItem('ledger.countDay',day);unique=1
+    }
+    seen=day
+   }catch{}
+   send('view',channel,unique)
+   channel='internal'
+  }
+  if(start===null)start=performance.now()
+ }
+ new MutationObserver(watch).observe(main66,{childList:true})
+ document.addEventListener('visibilitychange',watch)
+ window.addEventListener('pagehide',flush)
+ window.addEventListener('pageshow',e=>{if(e.persisted){page='';watch()}})
+ setInterval(()=>{if(start!==null){flush();watch()}},60000)
+ const begin=()=>{if(!edited){send('edit');edited=true}}
+ function change(e){
+  if(page==='build'&&e.isTrusted&&e.target.closest('#build')&&e.target.matches('input,select'))begin()
+ }
+ document.addEventListener('input',change,true)
+ document.addEventListener('change',change,true)
+ document.addEventListener('click',e=>{
+  if(page!=='build'||!e.isTrusted)return
+  const id=e.target.closest('button')?.id
+  const action=({sharePlan:'copy',shareResults28:'copy',intent64:'tweet',planPNG64:'export',savePlan:'export',pin:'pin'})[id]
+  if(typeof action!=='string')return
+  if(action!=='pin')send(action)
+  if(!finished&&hasBudget66()){begin();send('complete');finished=true}
+ },true)
+ watch()
+})()
