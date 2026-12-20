@@ -2218,7 +2218,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  document.addEventListener('click',e=>{
   if(page!=='build'||!e.isTrusted)return
   const b73=e.target.closest('button'),a73=b73?.dataset.act||''
-  if(/^(ch[0-4]|age50|fund|example):/.test(a73))begin()
+  if(/^(ch[0-4]|age50|fund|mix|example):/.test(a73))begin()
   const id=({copyPlan:'sharePlan',copyResults:'shareResults28',tweet:'intent64',export:'savePlan'})[a73]||b73?.id
   const action=({sharePlan:'copy',shareResults28:'copy',intent64:'tweet',planPNG64:'export',savePlan:'export',pin:'pin'})[id]
   if(typeof action!=='string')return
@@ -2255,6 +2255,10 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  #build #guide73 p{margin:7px 0 12px;font-size:16px;line-height:1.45}
  #build #guide73 .panel73{background:white;border:1px solid #ccd6e3;border-radius:9px;padding:18px 22px;margin:14px 0}
  #build #guide73 .item73+.item73{margin-top:16px;padding-top:15px;border-top:1px solid #d6dfeb}
+ #build #guide73 .choices74 .line73{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+ #build #guide73 .choices74 button{height:100%;padding:10px 5px}
+ #build #guide73 .choices74 button:last-child{grid-column:1/-1}
+ #build #guide73 .choices74+label{display:block;margin-top:16px}
  #build #guide73 .row73{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #dae1eb;font-size:16px}
  #build #guide73 .row73 b{white-space:nowrap}
  #build #guide73 select{display:block;max-width:100%;width:100%;margin:6px 0 0;padding:10px;background:white;color:#142749;font-size:16px}
@@ -2273,6 +2277,8 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  #build #guide73 .panel73{padding:15px}
  #build #guide73 details .row73{align-items:flex-start;flex-direction:column}
  #build #guide73 .steps73 button{min-width:0}
+ #main24 #build #guide73 .steps73 button:nth-child(4){flex:1.25}
+ @media(max-width:360px){#main24 #build #guide73 .steps73 button{font-size:12px;letter-spacing:-.25px;padding-inline:0}}
  #build #guide73 label{line-height:1.4}
  #build #guide73 .item73 label{display:block;margin-top:10px}
  #build #guide73 .steps73 button{font-size:13px}
@@ -2286,7 +2292,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  `
  document.head.append(style)
  header.insertAdjacentHTML('afterend','<div id="modes73"><button id="guided73">Guided</button><button id="advanced73">Advanced</button><button id="reset73">Reset</button></div><div id="strip73" role="status" aria-live="polite"></div><section id="guide73" aria-label="Guided budget"></section>')
- const guide=el('guide73'),strip=el('strip73'),labels=['Pensions','Health','Families','Funding','Results']
+ const guide=el('guide73'),strip=el('strip73'),labels=['Pensions','Health','Families','Financing','Results']
  let step=0,mode=true
  const btn=(name,act,extra='')=>'<button type="button" data-act="'+act+'" '+extra+'>'+name+'</button>'
  const row=(name,val)=>'<div class="row73"><span>'+name+'</span><b>'+val+'</b></div>'
@@ -2318,7 +2324,16 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
    o.innerHTML=n?note(amount(n)+(n<0?' less':' more')+' a year in 2050.'):''
   })
   const balance=guide.querySelector('[data-balance]')
-  if(balance)balance.innerHTML=row('Tax change from financing',money16(r.extra))+row('Borrowing before interest',money16(r.primary))+row('Interest change',money16(r.interest))
+  if(balance){
+   const save=cost<0
+   balance.innerHTML=row(save?'Tax reductions':'Tax increases',amount(r.extra))+
+    row((save?'Deficit reduction':'Borrowing')+' before interest',amount(r.primary))+
+    (Math.abs(r.interest)>.0001?row('Interest change',money16(r.interest)):'')
+   if(q.r===0&&Math.abs(r.extra)>.0001){
+    const effect=60000*(r.wageRate-q.w)/100
+    balance.innerHTML+=note('On $60,000 of earnings, this means about '+cad28(Math.abs(effect))+(save?' less':' more')+' in tax per year from financing alone.')
+   }
+  }
   const summary=guide.querySelector('[data-delta]')
   if(summary)summary.textContent='Current policy gap in 2050: '+cad28(gap.base)+' per person. '+(Math.abs(gap.delta)<.5?'Your plan leaves it unchanged.':'Your plan '+(gap.delta<0?'narrows':'widens')+' it by '+cad28(Math.abs(gap.delta))+'.')
  }
@@ -2345,20 +2360,28 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
     '<p>Choose how much to spend per person compared with the 2050 projection.</p>'+
     panel(lever('ch3','Child benefits')+lever('ch1','Education')+lever('ch4','Employment Insurance'))+note('Only EI benefits the Ledger can assign by age are included.')
   }else if(step===3){
-   const zero=Math.abs(cost)<.05,save=cost<0
-   body=title(zero?'Your choices balance in 2050':save?'What would you do with the savings?':'How would you pay for your choices?')+
-    '<p>'+(zero?'There is no material amount left to finance in 2050.':('Your plan '+(save?'saves ':'costs ')+amount(cost)+' annually by 2050 before financing.'))+'</p>'+
-    panel('<h3>'+(save?'Use savings to':'Cover costs through')+'</h3>'+
-    options('fund',[[2,save?'Reduce borrowing':'Borrowing'],[0,save?'Cut taxes on earnings':'Higher taxes on earnings'],[1,save?'Cut federal income tax bills':'Higher federal income tax bills'],...(q.r===3?[[3,'Equal change per resident']]:[])],q.r)+
-    (q.r===2?note('All savings or costs flow through to borrowing.'):slider('portion','Share applied to taxes')+note('The rest changes borrowing. '+(q.r===0?'The adjustment is proportional to earnings, including those of working seniors.':q.r===1?'The adjustment is proportional to existing federal income tax bills.':'')))+
-    '<div data-balance></div>')+note('Financing applies each year. Interest reflects earlier changes in borrowing.')
+   const zero=Math.abs(cost)<.0001,save=cost<0,share=q.r===2?0:q.a
+   const taxes=save?'Tax reductions':'Tax increases',debt=save?'Deficit reduction':'Borrowing'
+   const base=q.r===2?(q.w?1:0):q.r
+   const basis=['The tax change is proportional to employment earnings, including those of working seniors.','The tax change is proportional to existing federal income tax bills.','','The tax change is the same dollar amount per resident.'][base]
+   body=title(zero?'No additional financing needed':save?'How would you use the savings?':'How would you cover the cost?')+
+    (zero?'<p>Your choices leave no net amount to allocate in 2050 before interest. You can go straight to results.</p>'+
+     panel('<h3>Tax reductions or deficit reduction</h3><p>These options appear when your choices generate savings.</p><h3>Tax increases or borrowing</h3><p>These options appear when your choices add costs.</p>'):
+     '<p>Your choices '+(save?'save ':'cost ')+'<b>'+amount(cost)+'</b> a year in 2050. Choose one option or divide the amount between them.</p>'+
+     panel('<div class="choices74">'+options('mix',[[100,taxes],[0,debt],[50,'Split between both']],share===0||share===100?share:50)+'</div>'+
+      (share>0&&share<100?slider('portion',save?'Share for tax reductions':'Share covered by tax increases'):'')+
+      '<div data-balance aria-live="polite"></div>'))+
+    (share>0&&!zero?note(basis+' You can change this assumption in Advanced.'):'')+
+    (q.w||q.f?note('Your manual tax changes are included before financing.'+(share>0&&((base===0&&q.w)||(base===1&&q.f))?' Automatic financing offsets some or all of your change to the same tax.':'')):'')+
+    note('The split applies each year. The change in borrowing includes interest on earlier changes in debt.')+
+    '<details><summary>Want to set taxes independently?</summary><p>In Advanced, open Taxes to cut or raise taxes even if you leave spending unchanged.</p>'+btn('Adjust taxes in Advanced','manual')+'</details>'
   }else{
    body=title('Your Canada in 2050')+
     '<p>The gap compares the average value of public benefits and services received, less taxes paid, for seniors and working-age adults.</p>'+
     panel(row('Annual gap under current policies',cad28(gap.base))+row('Annual gap under your plan',cad28(gap.plan))+
     '<h3 style="margin-top:20px">Annual change in net benefits per person</h3>'+net.map((v,i)=>row(N[i],sign(v))).join('')+
     note('Positive means more in benefits and services or less in taxes. Services are valued at cost.')+
-    row('Annual borrowing change, including interest',money16(borrowing))+row('Total debt change by 2050',money16(r.stock)))+
+    row('Tax change from your choices and financing',money16(sum(r.direct)+r.extra))+row(borrowing<0?'Annual deficit reduction, including interest':'Additional borrowing, including interest',amount(borrowing))+row('Total debt change by 2050',money16(r.stock)))+
     '<div class="line73">'+btn('Edit choices','go:0')+btn('Copy results','copyResults','class="next73"')+btn('Explore the details','details')+'</div>'+
     '<div id="copy73" role="status"></div><details><summary>Share or download</summary><div class="line73">'+btn('Copy plan link','copyPlan')+btn('Share on X ↗','tweet')+btn('Download CSV','export')+'</div></details>'
   }
@@ -2371,7 +2394,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
    if(q.w)actions.push('Tax on earnings '+q.w+'% of pay')
    if(q.f)actions.push('Federal income tax bills '+(q.f>0?'+':'')+q.f+'%')
    if(q.productivity)actions.push('Health services per dollar '+(q.productivity>0?'+':'')+q.productivity+'%')
-   if(actions.length)body+='<details><summary>Review my choices</summary><ul>'+actions.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+note(q.r===2?'Changes flow through to borrowing.':q.a+'% financed through '+['taxes on earnings','federal income tax bills','','equal tax changes per resident'][q.r]+'. The rest changes borrowing.')+'</details>'
+   if(actions.length)body+='<details><summary>Review my choices</summary><ul>'+actions.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+note(q.r===2?'Changes flow through to borrowing.':q.a+(cost<0?'% of savings returned through ':'% of costs covered by ')+['taxes on earnings','federal income tax bills','','equal tax changes per resident'][q.r]+'. The rest changes borrowing.')+'</details>'
   }
   guide.innerHTML='<div class="steps73" role="group" aria-label="Budget steps">'+labels.map((l,i)=>btn(l,'go:'+i,i===step?'aria-current="step"':'')).join('')+'</div>'+
    ((q.w||q.f||q.productivity||q.i!==2||q.x!==30||q.s!=='M1'||q.rate!==15||q.v!==19||q.y!==2050)?'<div class="accent73">Advanced settings apply. Guided always shows 2050. '+btn('Review settings','advanced')+'</div>':'')+
@@ -2417,11 +2440,30 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
   if(e.target.type==='range')update()
   else{render();guide.querySelector('[data-field="'+id+'"]')?.focus({preventScroll:true})}
  }
+ guide.onchange=e=>{if(e.target.dataset.field==='portion'&&[0,100].includes(num('portion'))){render();guide.querySelector('.choices74 [aria-pressed=true]')?.focus({preventScroll:true})}}
  guide.onclick=e=>{
   const button=e.target.closest('[data-act]')
   if(!button)return
   const [action,raw]=button.dataset.act.split(':'),v=+raw
+  if(action==='mix'){
+   const q=getQ()
+   if(button.getAttribute('aria-pressed')==='true')return
+   if(v===0)setField('fund',2)
+   else{
+    const next=q.r!==2?q.r:!q.w?0:1
+    if(v===100&&((next===0&&q.w)||(next===1&&q.f))){
+     if(!confirm('Full tax financing replaces your manual change to this tax. Continue?'))return
+     remember49();el(next===0?'earn':'bill').value=0
+    }
+    el('fund').value=next
+    setField('portion',v)
+   }
+   render()
+   guide.querySelector('[data-act="mix:'+v+'"]')?.focus({preventScroll:true})
+   return
+  }
   if(action==='go'){step=v;render(true);return}
+  if(action==='manual'){switchMode(false);el('taxes49').open=true;el('taxes49').scrollIntoView();focus24(el('taxes49'));return}
   if(action==='advanced'){switchMode(false,true);return}
   if(action==='details'){switchMode(false);el('yourResults').scrollIntoView();focus24(el('yourResults'));return}
   if(action==='undo'){el('undo49').click();render(true);return}
