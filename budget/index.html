@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build your budget · Generational Ledger</title>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" type="image/x-icon">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_CA">
+<meta property="og:site_name" content="Generational Ledger">
+<meta property="og:title" content="Build your budget · Generational Ledger">
+<meta property="og:description" content="Edit one of five example budgets or start from scratch. Compare the effects on each age group and the change in public debt.">
+<meta property="og:url" content="https://generationalledger.ca/budget/">
+<meta property="og:image" content="https://generationalledger.ca/ledger-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Across the taxes and spending counted, Canadians aged 65+ received $31,512 more per person after taxes than adults aged 20–64 in 2024. The projected annual gap in 2050 is $35,816 in 2024 dollars.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build your budget · Generational Ledger">
+<meta name="twitter:description" content="Edit one of five example budgets or start from scratch. Compare the effects on each age group and the change in public debt.">
+<meta name="twitter:image" content="https://generationalledger.ca/ledger-card.png">
+<meta name="twitter:image:alt" content="Across the taxes and spending counted, Canadians aged 65+ received $31,512 more per person after taxes than adults aged 20–64 in 2024. The projected annual gap in 2050 is $35,816 in 2024 dollars.">
+<meta name="description" content="Edit one of five example budgets or start from scratch. Compare the effects on each age group and the change in public debt.">
+<link rel="canonical" href="https://generationalledger.ca/budget/">
+<link rel="stylesheet" href="/ledger-66.css"><noscript><style>#form57,#watchGL,.interactive44,#research .attach54,#propose{display:none!important}nav{display:block!important}#home .entry{display:flex!important}#home .cta{display:inline-flex!important}</style></noscript><a id="skip24" href="#main24">Skip to content</a><header><div class="wrap"><strong class="logo">Generational Ledger</strong><small>Beta</small><form id="form57" role="search" aria-label="Ask the Ledger">
+<input id="query57" type="search" aria-label="Ask the Ledger a question" maxlength="180" placeholder="Ask a question" autocomplete="off" spellcheck="false" enterkeyhint="search">
+<button type="submit">Ask the Ledger</button></form>
+</div></header>
+<nav aria-label="Main"><div class="wrap"><a data-nav="home" href="/">Home</a><a data-nav="profile" href="/why-age-matters/">Why Age Matters</a><a data-nav="methodology" href="/data/">The Data</a><a aria-current="page" data-nav="build" href="/budget/">Build Your Budget</a><a data-nav="research" href="/research/">Research Topics</a><a id="aboutLink53" data-nav="about" href="/about/">About us</a></div></nav>
+<main id="main24">
+<noscript><p>Enable JavaScript to use the interactive tools. <a href="/data/">Read the baseline and sources</a>.</p></noscript><div class="page" id="build">
+<div class="cap">Intergenerational budgeting &nbsp; / &nbsp; 2024–2050</div>
+<h1>Build your own budget</h1>
+
+<div id="approaches"><div class="row head49"><a href="/budget/#choices" class="edit49">Customize my budget ↓</a><span>Or edit an example</span></div>
+<div role="group" aria-label="Five optional approaches" id="ways19"></div>
+<a href="/budget/#yourResults" id="mobileResult62" hidden><span></span><b>View results ↓</b></a><div class="end49"><span>Choosing an example replaces your settings.</span><button type="button" id="undo49" disabled>Undo</button></div></div>
+<details id="options52"><summary>Compare your plan with the five examples</summary>
+<label>Show<select id="measure52"><option value="money">Annual gap, taxes and debt</option><option value="age">Changes by age</option></select></label>
+<div id="compare52" aria-live="polite"></div><button id="examplesFile52" type="button">Download all six budgets (CSV)</button></details>
+<div id="legacy52" hidden>Earlier settings use the previous age weights. <button type="button" id="update52">Use current estimates</button></div>
+
+
+<div class="planner">
+<div class="box decisions" id="choices" tabindex="-1">
+<div class="row editTitle49"><h2>Your choices</h2><button id="clear" class="light">Reset</button></div>
+
+<details class="edit62" id="taxes49"><summary><span>Taxes</span><span id="taxLine62"></span></summary>
+<div id="auto49" class="note"></div>
+<button type="button" id="manual49" hidden>Set my own tax change</button>
+<div id="taxLevers"></div><div id="cancel17" role="status"></div>
+<details id="taxNotes51"><summary>How the two taxes work</summary>
+<p class="note">The first slider changes tax by a share of employment earnings. A cut of 1% saves someone earning $60,000 about $600 a year. Working seniors are included. The second changes existing federal income tax bills by a percentage. A 1% cut on a $5,000 bill saves $50.</p>
+<button type="button" id="taxOnly49">Try a tax-only swap</button>
+<p class="note">Replace the budget with a credit worth 0.5% of earnings paid for by higher federal income tax bills.</p></details>
+</details><details class="edit62" id="services49"><summary><span>Spending</span><span id="spendLine62"></span></summary>
+<p class="note">Set spending per person above or below the 2050 projection. Dollar amounts show the annual change for Canada.</p>
+<div id="levers"></div><div id="benefits49"><div id="transfers49"></div></div>
+<p class="note">¹ Only EI benefits we can assign by age.</p><div id="oas49">
+<div id="pension49"></div>
+<label id="start51">OAS and GIS starting age<select id="age50"><option value="65">65 · Current policy</option><option value="66">66 · By 2040</option><option value="67">67 · By 2040</option></select></label>
+<p id="explain51" class="note"></p>
+<details id="method50"><summary>How the age change works</summary>
+<div id="increment50"></div><div id="bridge50"></div>
+<p class="note">The <a href="https://www.budget.canada.ca/2012/plan/chap4-eng.html" target="_blank" rel="noopener noreferrer">2012 Harper reform</a> raised eligibility for Old Age Security and the Guaranteed Income Supplement together. We apply that approach to new recipients after 2030, reaching the selected age by 2040. Existing recipients continue to receive payments. A mandatory wait earns no deferral bonus.</p>
+<p class="note">At 67 the linked Allowances shift from ages 60–64 to 62–66. We have no separate age profile for these payments, so their cost is excluded. The estimate also leaves out provincial assistance, federal replacement supports and changes in work or claiming behaviour.</p>
+<p class="note">We split payments for ages 65–69 using <a href="https://www.osfi-bsif.gc.ca/sites/default/files/documents/oas19-sv19-en.pdf#page=65" target="_blank" rel="noopener noreferrer">Chief Actuary tables 31, 32, 35 and 36</a>. We assume equal populations by age and sex, equal payments per recipient within each benefit and a straight line between GIS rates at 65 and 70. We remove overlapping clawbacks and apply the tax offset only to OAS. <a href="https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/guaranteed-income-supplement.html" target="_blank" rel="noopener noreferrer">GIS is tax-free</a>.</p>
+</details>
+<details id="extra51"><summary>Adjust the OAS clawback</summary><b id="pensions19"></b>
+<label>OAS recovery starts at<select id="thresholdOas"><option value="105000">$105,000</option><option value="100000">$100,000</option><option value="90997">$90,997 · 2024 baseline</option><option value="85000">$85,000</option><option value="80000">$80,000</option><option value="75000">$75,000</option><option value="70000">$70,000</option><option value="60000">$60,000</option></select></label>
+<label>OAS recovery rate <output id="oasRateOut"></output><input type="range" id="oasRate" min="10" max="25" step="1" value="15"></label>
+<p class="note">The rate sets how much pension a recipient repays on each dollar above the threshold. The benefit slider above resets the starting age and both recovery controls. <a href="/data/#income17">Who pays more?</a></p>
+<details id="individual"><summary>Try the clawback once OAS starts</summary>
+<label>Example income for OAS recovery (excluded from shared links) <output id="personalOut"></output><input type="range" id="personal" min="50000" max="170000" step="1000" value="100000"></label>
+<div id="individualResult"></div><p class="note">Illustrative annual pension of $8,500. We apply the full rule you selected before income tax effects. This example isolates the recovery rule from the other sliders.</p></details>
+
+<div id="oasState49"></div></details></div>
+<details id="serviceCard"><summary>How much care would patients receive?</summary><label>Health services per dollar by 2050 <output id="efficiencyOut"></output><input type="range" min="-10" max="50" step="0.5" id="efficiency" value="0"></label><div id="serviceImpact"></div><p class="note">This illustration changes service capacity only. Your spending choices still determine the budget.</p><a href="/research/experiments/#evidence19">Health and student aid examples</a></details>
+</details><details class="edit62" id="finance49"><summary><span>Financing</span><span id="financeLine62"></span></summary>
+<label>How should the budget balance?<select id="fund"><option value="0">Adjust taxes on earnings</option><option value="1">Adjust income tax bills</option><option value="2">Change borrowing only</option><option value="3">Equal tax change per resident</option></select></label>
+<label id="portionLabel">Share settled through taxes <output id="portionOut"></output><input id="portion" type="range" min="0" max="100" step="5" value="100"></label>
+<p class="note">The rest changes borrowing. Choosing a tax to cover the full amount replaces any manual change to that tax. A savings plan can combine tax cuts and debt reduction.</p>
+<details id="financing62"><summary id="jump">Compare financing options</summary><div id="reuse18"></div></details></details><details id="baseline62"><summary>Advanced assumptions</summary>
+<label>Population path<select id="demog"><option value="M1">Medium growth</option><option value="SA">Slower aging</option><option value="FA">Faster aging</option></select></label>
+<label>Real interest rate <output id="interestOut"></output><input id="interest" type="range" min="0" max="5" step="0.5" value="2"></label>
+<label>Tax receipts lost per dollar of basic OAS savings <output id="offsetOut"></output><input id="offset" type="range" min="0" max="50" step="5" value="30"></label>
+<p class="note">The tax offset is an assumption. Change it to test how much of the gross saving is available.</p><a href="/data/#methods63">How we calculate your results →</a></details>
+<div class="row links62"><a class="mobile62" href="/budget/#yourResults">Results ↓</a></div>
+</div>
+<div class="results16" id="yourResults">
+<div class="box">
+<div class="row resultTitle62"><h2>Your results</h2><label>Year<select id="atYear"><option>2030</option><option>2040</option><option selected>2050</option></select></label></div>
+<div id="summary19" aria-live="polite"></div>
+<div id="balanceAlert"></div>
+<div id="trajectory20"><div class="balance28"><div class="switch28" role="group" aria-label="Choose a measure"><button type="button" id="main21annual">Annual gap</button><button type="button" id="main21sum">Sum vs. 2024</button><button type="button" id="main21spend">Spending share</button></div><div id="main21Body" aria-live="polite"></div><div id="main21"></div></div>
+<details class="drawer62" id="paths62"><summary>Age groups and debt over time</summary><label>Measure<select id="view20"><option value="net">Net fiscal change by age</option><option value="cash">Cash after tax by age</option><option value="debt">Debt including interest</option></select></label>
+<div id="path20" aria-live="polite"></div><p class="note"><a href="/data/#partial24">See how this plan changes the partial account by age</a></p>
+
+<p class="note">Each figure shows the annual change per person from current policies. Services count at cost. <a href="/data/#methods63">See the calculation</a></p>
+</details></div>
+<details class="drawer62" id="money62"><summary>Tax and spending breakdown</summary><div id="outcome" aria-live="polite"></div><div id="lost65"></div><div id="impact62"><div id="impact"></div></div><details id="lines63"><summary>Annual totals by policy</summary><div id="flow"></div></details><div id="oasAlert"></div></details>
+<a href="/budget/#choices" class="return62">Edit choices ↑</a><div class="actions share62"><button id="shareResults28">Copy results</button><button class="light" id="pin">Keep for comparison</button></div><details class="drawer62" id="moreShare64"><summary>Share or download</summary><div class="actions share62"><button class="light" id="sharePlan">Copy plan link</button><button id="intent64" type="button" class="light" aria-label="Share on X, opens a draft in a new tab">Share on X ↗</button><button class="light" id="planPNG64">Save chart (PNG)</button><button class="light" id="savePlan">Download CSV</button></div></details><div id="planStatus" role="status"></div></div>
+<div id="compared" class="box" hidden></div>
+
+</div></div>
+</div><footer><div class="links53"><a href="/about/">About us</a><a href="/research/#feedback53">Report a problem</a><a href="/research/#propose">Propose a study</a></div>Generational Ledger &nbsp; · &nbsp; <a href="/data/#changes53">Revision history</a></footer></main>
+<script src="/ledger-66.js"></script></html>
