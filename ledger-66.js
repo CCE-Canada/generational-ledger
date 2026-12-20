@@ -2319,6 +2319,10 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
   const q=getQ(),rows=plan16(q).rows,r=rows.at(-1),gap=annual28(q.s,rows).at(-1),net=fiscal20(rows).at(-1).net
   return {q,r,gap,net,cost:r.primary+r.extra,borrowing:r.primary+r.interest}
  }
+ function cutCost75(q){
+  const payroll=q.v===19?amounts52(q.s,2050).wages:wageM.map((w,i)=>w*A.d[q.s][2050][i]/P[i])
+  return -sum(payroll)*q.w/100
+ }
  function update(){
   const {q,r,gap,cost,borrowing}=snapshot()
   const metric=(k,v)=>'<div>'+k+'<b>'+v+'</b></div>'
@@ -2381,13 +2385,25 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
      (q.w?'<label>'+(q.w<0?'Tax cut':'Tax increase')+' as a share of earnings <strong data-earn-rate></strong><input data-field="earn" type="range" min="0.05" max="2" step="0.05" value="'+Math.abs(q.w)+'"></label>':'')+
      '<div data-earn-summary aria-live="polite"></div>')+
     (q.r===0&&q.a?note('Your financing rule also adjusts taxes on earnings. Setting a separate change here will move the balance to borrowing or deficit reduction until you review Financing.'):'')+
-    note('Financing comes next. You can decide how to cover any remaining cost or use any savings.')
+    note('Financing comes next. If spending cuts do not cover a tax cut, borrow the difference or go back and reduce spending.')
   }else if(step===4){
    const zero=Math.abs(cost)<.0001,save=cost<0,share=q.r===2?0:q.a
    const taxes=save?'Tax reductions':'Tax increases',debt=save?'Deficit reduction':'Borrowing'
    const base=q.r===2?(q.w?1:0):q.r
    const basis=['The tax change is proportional to employment earnings, including those of working seniors.','The additional tax change is proportional to existing federal income tax bills.','','The tax change is the same dollar amount per resident.'][base]
-   body=title(zero?'No additional financing needed':save?'How would you use the savings?':'How would you cover the cost?')+
+   if(q.w<0&&cost>=.0001){
+    const taxCut=cutCost75(q),other=cost-taxCut
+    const swap=q.r!==2&&q.a>0
+    body=title('How would you cover the shortfall?')+
+     '<p>Keeping your tax cut leaves <b>'+amount(cost)+'</b> to cover each year by 2050, before interest.</p>'+
+     panel(row('Cost of the earnings tax cut',amount(taxCut))+
+      (Math.abs(other)>=.0001?row(other<0?'Savings from other choices':'Cost of other choices',amount(other)):'')+
+      row('Remaining shortfall',amount(cost))+
+      (swap?note('This plan already uses an Advanced tax adjustment. Choosing borrowing or revisiting spending removes that financing rule. See results to keep the original plan.'):'')+
+      '<div class="line73" style="margin-top:16px">'+btn('Borrow the shortfall','borrow75','class="next73"')+btn('Go back and cut spending','review75')+'</div>'+
+      '<div data-review75 hidden><p>Where would you like to reduce spending?</p><div class="line73">'+btn('Pensions','go:0')+btn('Health care','go:1')+btn('Families','go:2')+'</div></div>')+
+     (swap?'':note('Any amount left uncovered is borrowed. The total change in borrowing also includes interest on earlier debt.'))
+   }else body=title(zero?'No additional financing needed':save?'How would you use the savings?':'How would you cover the cost?')+
     (zero?'<p>Your choices leave no net amount to allocate in 2050 before interest. You can go straight to results.</p>'+
      panel('<h3>Tax reductions or deficit reduction</h3><p>These options appear when your choices generate savings.</p><h3>Tax increases or borrowing</h3><p>These options appear when your choices add costs.</p>'):
      '<p>Your choices '+(save?'save ':'cost ')+'<b>'+amount(cost)+'</b> a year in 2050. Choose one option or divide the amount between them.</p>'+
@@ -2400,6 +2416,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
     (q.w&&!share&&!zero?note('If you choose a tax adjustment here, it will apply to federal income tax bills. Your earnings tax choice stays in place.'):'')
   }else{
    body=title('Your Canada in 2050')+
+    (q.w<0&&cost>=.0001&&r.extra>0?'<p class="accent73">This plan includes an Advanced tax adjustment of '+amount(r.extra)+' alongside the earnings tax cut. '+btn('Review financing','go:4')+'</p>':'')+
     '<p>The gap compares the average value of public benefits and services received, less taxes paid, for seniors and working-age adults.</p>'+
     panel(row('Annual gap under current policies',cad28(gap.base))+row('Annual gap under your plan',cad28(gap.plan))+
     '<h3 style="margin-top:20px">Annual change in net benefits per person</h3>'+net.map((v,i)=>row(N[i],sign(v))).join('')+
@@ -2423,7 +2440,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
    ((q.c[4]||q.f||q.productivity||q.i!==2||q.x!==30||q.s!=='M1'||q.rate!==15||q.v!==19||q.y!==2050)?'<div class="accent73">Advanced settings apply. Guided always shows 2050. '+btn('Review settings','advanced')+'</div>':'')+
    body+'<p class="accent73" data-delta></p>'+
    '<div class="foot73 line73">'+(step?btn('← Back','go:'+(step-1)):btn('View results','go:5'))+
-   (step<5?btn(step===4?'See results →':'Next · '+labels[step+1]+' →','go:'+(step+1),'class="next73"'):'')+'</div>'+
+   (step===4&&q.w<0&&cost>=.0001&&(q.r===2||!q.a)?'':step<5?btn(step===4?'See results →':'Next · '+labels[step+1]+' →','go:'+(step+1),'class="next73"'):'')+'</div>'+
    note('Annual estimates in 2024 dollars. The cost or savings figure includes your tax choices before financing. Borrowing includes interest.')+
    (restore49?btn('Undo replacement','undo'):'')
   update()
@@ -2453,6 +2470,10 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
    }
   }
   el(id).value=v
+  // A prior financing mix must not turn into an automatic tax increase on a guided cut.
+  if(num('earn')<0&&num('fund')!==2&&snapshot().cost>=.0001){
+   el('fund').value=2
+  }
   el(id).dispatchEvent(new Event('input',{bubbles:true}))
   return true
  }
@@ -2476,6 +2497,17 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
    setField('earn',value)
    render()
    guide.querySelector('[data-act="earnChoice:'+v+'"]')?.focus({preventScroll:true})
+   return
+  }
+  if(action==='borrow75'||action==='review75'){
+   if(num('fund')!==2){remember49();setField('fund',2);render()}
+   if(action==='borrow75'){step=5;render(true)}
+   else{
+    const review=guide.querySelector('[data-review75]')
+    review.hidden=false
+    review.querySelector('button').focus({preventScroll:true})
+    review.scrollIntoView({block:'center'})
+   }
    return
   }
   if(action==='mix'){
