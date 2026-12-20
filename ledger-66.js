@@ -1707,6 +1707,7 @@ function route(){
   trade53()
  }
 
+ if(page.id==='build')page.dispatchEvent(new Event('ledger-route'))
  if(target&&target!==page&&page.contains(target)&&!/^study[1-5]x57$/.test(key)){for(let host=target;host;host=host.parentElement)if(host.tagName==='DETAILS')host.open=true;target.scrollIntoView()
  if(planReady)focus24(target)
  }else{
@@ -2216,11 +2217,240 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  document.addEventListener('change',change,true)
  document.addEventListener('click',e=>{
   if(page!=='build'||!e.isTrusted)return
-  const id=e.target.closest('button')?.id
+  const b73=e.target.closest('button'),a73=b73?.dataset.act||''
+  if(/^(ch[0-4]|age50|fund|example):/.test(a73))begin()
+  const id=({copyPlan:'sharePlan',copyResults:'shareResults28',tweet:'intent64',export:'savePlan'})[a73]||b73?.id
   const action=({sharePlan:'copy',shareResults28:'copy',intent64:'tweet',planPNG64:'export',savePlan:'export',pin:'pin'})[id]
   if(typeof action!=='string')return
   if(action!=='pin')send(action)
   if(!finished&&hasBudget66()){begin();send('complete');finished=true}
  },true)
  watch()
+})()
+
+// Guided budget. All decisions write through to the original model controls.
+;(function guidedBudget(){
+ const root=el('build'), header=root.querySelector('h1')
+ const style=document.createElement('style')
+ style.textContent=`
+ #main24 #build.guiding > :is(#approaches,#options52,.planner),#main24 #build:not(.guiding) #guide73,#build:not(.guiding) #strip73{display:none!important}
+ #build #modes73,#build #guide73 .line73{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #build #modes73{margin:12px 0 18px}
+ #build #modes73 button,#build #guide73 button{border:1px solid #b5c4da;background:white;color:#002a79;font:600 16px/1.3 system-ui;padding:11px 15px;border-radius:6px;min-height:44px;text-align:center;cursor:pointer;box-shadow:none}
+ #build #modes73 button[aria-pressed=true],#build #guide73 button:is([aria-pressed=true],.next73){background:#002a79;color:white;border-color:#002a79}
+ #build :is(#guide73,#modes73) button:hover{border-color:#002a79;text-decoration:underline}
+ #build:not(.guiding) #reset73{display:none}
+ #build #modes73 button:last-child{margin-left:auto;background:transparent;border:0;text-decoration:underline}
+ #build #strip73{display:grid;grid-template-columns:repeat(3,1fr);background:#002a79;color:white;padding:15px 8px;position:sticky;top:54px;z-index:1;border-radius:8px}
+ #build #strip73 div{padding:0 15px;font:500 14px/1.3 system-ui}
+ #build #strip73 div+div{border-left:1px solid #7894c7}
+ #build #strip73 b{display:block;font:600 clamp(21px,2vw,26px)/1.3 system-ui;font-variant-numeric:tabular-nums}
+ #build #guide73{max-width:820px;margin:12px auto 40px;scroll-margin-top:112px}
+ #main24 #build #guide73 .steps73{padding:0;margin-top:0}
+ #build #guide73 .steps73{display:flex;gap:5px;margin:0 0 20px}
+ #build #guide73 .steps73 button{flex:1;padding:8px 2px;background:transparent;color:#435679;border:0;border-radius:0;border-top:4px solid #cbd5e3;font-size:15px}
+ #build #guide73 .steps73 button[aria-current]{color:#002a79;border-color:#002a79}
+ #build #guide73 h2{font:normal clamp(26px,3vw,34px)/1.14 Georgia;color:#002a79;margin:0 0 10px}
+ #build #guide73 h3{font:650 17px/1.35 system-ui;margin:0 0 8px}
+ #build #guide73 p{margin:7px 0 12px;font-size:16px;line-height:1.45}
+ #build #guide73 .panel73{background:white;border:1px solid #ccd6e3;border-radius:9px;padding:18px 22px;margin:14px 0}
+ #build #guide73 .item73+.item73{margin-top:16px;padding-top:15px;border-top:1px solid #d6dfeb}
+ #build #guide73 .row73{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #dae1eb;font-size:16px}
+ #build #guide73 .row73 b{white-space:nowrap}
+ #build #guide73 select{display:block;max-width:100%;width:100%;margin:6px 0 0;padding:10px;background:white;color:#142749;font-size:16px}
+ #build #guide73 input[type=range]{width:100%;margin:6px 0;accent-color:#002a79;min-height:32px}
+ #build #guide73 .note73{color:#465978;font-size:14px}
+ #build #guide73 .foot73{justify-content:space-between;margin:16px 0}
+ #build #guide73 summary{padding:12px 0;cursor:pointer;font-weight:600}
+ #build #guide73 .accent73{background:#edf2fa;padding:12px 14px;border-left:3px solid #002a79;margin:12px 0}
+ #build #guide73 :focus-visible,#modes73 :focus-visible{outline:3px solid #008579;outline-offset:3px}
+ @media(max-width:700px){
+ #main24 #build.guiding{padding-bottom:96px}
+ #main24 #build #strip73{position:fixed;inset:auto 0 0;z-index:7;border-radius:0;padding:12px 2px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #14274922}
+ #main24 #build #strip73 div{padding:0 3px;text-align:center;font-size:12px;display:flex;flex-direction:column;justify-content:space-between}
+ #main24 #build #strip73 b{font-size:clamp(15px,4.4vw,20px);margin-top:4px}
+ #build #guide73{scroll-margin-top:8px;margin-top:12px}
+ #build #guide73 .panel73{padding:15px}
+ #build #guide73 details .row73{align-items:flex-start;flex-direction:column}
+ #build #guide73 .steps73 button{min-width:0}
+ #build #guide73 label{line-height:1.4}
+ #build #guide73 .item73 label{display:block;margin-top:10px}
+ #build #guide73 .steps73 button{font-size:13px}
+ #main24 #build #guide73 .steps73{gap:3px;margin:0 0 12px}
+ #main24 #build #guide73{margin-top:0;padding-top:0}
+ #main24 #build #modes73{margin-bottom:12px}
+ #build #guide73 button,#build #modes73 button{font-size:15px;padding:10px}
+ #build #guide73 :is(button,select,input){scroll-margin-bottom:110px}
+ #build #guide73 h2{font-size:25px}
+ }
+ `
+ document.head.append(style)
+ header.insertAdjacentHTML('afterend','<div id="modes73"><button id="guided73">Guided</button><button id="advanced73">Advanced</button><button id="reset73">Reset</button></div><div id="strip73" role="status" aria-live="polite"></div><section id="guide73" aria-label="Guided budget"></section>')
+ const guide=el('guide73'),strip=el('strip73'),labels=['Pensions','Health','Families','Funding','Results']
+ let step=0,mode=true
+ const btn=(name,act,extra='')=>'<button type="button" data-act="'+act+'" '+extra+'>'+name+'</button>'
+ const row=(name,val)=>'<div class="row73"><span>'+name+'</span><b>'+val+'</b></div>'
+ const sign=v=>(v>=.5?'+':'')+cad28(v)
+ const amount=v=>Math.abs(v)<.05?'$0':money16(v).replace(/^./,'')
+ const note=t=>'<p class="note73">'+t+'</p>'
+ const options=(name,list,value)=>'<div class="line73">'+list.map(([v,title])=>btn(title,name+':'+v,'aria-pressed="'+(value===v)+'"')).join('')+'</div>'
+ const pick=(id,label)=>'<label>'+label+'<select data-field="'+id+'">'+Array.from(el(id).options,o=>'<option value="'+o.value+'" '+(o.selected?'selected':'')+'>'+o.text+'</option>').join('')+'</select></label>'
+ function slider(id,label){
+  const {min,max,step,value}=el(id)
+  return '<label>'+label+' <strong data-val="'+id+'">'+value+'%</strong><input type="range" aria-label="'+label+'" data-field="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>'
+ }
+ function lever(id,title){
+  const n=num(id)
+  return '<div class="item73"><h3>'+title+'</h3>'+options(id,[[-1,'Less'],[0,'No change'],[1,'More']],Math.sign(n))+
+   (n?slider(id,'Change per person'):'')+'<div data-cost="'+id+'"></div></div>'
+ }
+ function snapshot(){
+  const q=getQ(),rows=plan16(q).rows,r=rows.at(-1),gap=annual28(q.s,rows).at(-1),net=fiscal20(rows).at(-1).net
+  return {q,r,gap,net,cost:r.primary+r.extra,borrowing:r.primary+r.interest}
+ }
+ function update(){
+  const {q,r,gap,cost,borrowing}=snapshot()
+  const metric=(k,v)=>'<div>'+k+'<b>'+v+'</b></div>'
+  strip.innerHTML=metric('2050 gap / person',cad28(gap.plan))+metric(cost<-.05?'Annual savings':'Annual cost',amount(cost))+metric('Borrowing change',money16(borrowing))
+  guide.querySelectorAll('[data-val]').forEach(o=>o.textContent=num(o.dataset.val)+'%')
+  guide.querySelectorAll('[data-cost]').forEach(o=>{
+   const n=r.lines51[+o.dataset.cost.slice(2)]
+   o.innerHTML=n?note(amount(n)+(n<0?' less':' more')+' a year in 2050.'):''
+  })
+  const balance=guide.querySelector('[data-balance]')
+  if(balance)balance.innerHTML=row('Tax change from financing',money16(r.extra))+row('Borrowing before interest',money16(r.primary))+row('Interest change',money16(r.interest))
+  const summary=guide.querySelector('[data-delta]')
+  if(summary)summary.textContent='Current policy gap in 2050: '+cad28(gap.base)+' per person. '+(Math.abs(gap.delta)<.5?'Your plan leaves it unchanged.':'Your plan '+(gap.delta<0?'narrows':'widens')+' it by '+cad28(Math.abs(gap.delta))+'.')
+ }
+ function render(jump=false){
+  const {q,r,gap,net,cost,borrowing}=snapshot()
+  const title=t=>'<h2 tabindex="-1">'+t+'</h2>'
+  const panel=t=>'<div class="panel73">'+t+'</div>'
+  const active=q.age!==65||q.o!==90997||q.rate!==15
+  let body=''
+  if(step===0){
+   body=title('When should retirement benefits begin?')+
+    '<p>Choose a starting age for Old Age Security (OAS) and the Guaranteed Income Supplement (GIS). You can leave any choice unchanged.</p>'+
+    panel('<h3>Eligibility age by 2040</h3>'+options('age50',[[65,'65 · Current'],[66,'66'],[67,'67']],q.age)+
+     '<p>Existing recipients keep their benefits.</p>'+pick('thresholdOas','At what income should seniors start repaying OAS?')+
+     note('The current threshold is $90,997 in 2024 dollars. Above it, seniors repay '+q.rate+' cents per dollar of additional income, up to their OAS payment.')+
+     (active?note('To change payment amounts instead, restore the current age, threshold and recovery rate.'):lever('ch2','OAS and GIS payment amounts')))+
+    '<details><summary>Start from one of five example budgets</summary>'+note('Choosing an example replaces your policy choices.')+examples49.map((a,i)=>'<div class="row73">'+btn(a.title,'example:'+i)+'<span>'+a.blurb+'</span></div>').join('')+'</details>'
+  }else if(step===1){
+   body=title('How much should Canada spend on health care?')+
+    '<p>Compare spending per person with the 2050 projection. Even with no change, total spending rises as the population ages.</p>'+
+    panel(lever('ch0','Health care'))+note('Spending less may mean fewer services unless each dollar buys more care. You can test productivity in Advanced.')
+  }else if(step===2){
+   body=title('What would you change for families and workers?')+
+    '<p>Choose how much to spend per person compared with the 2050 projection.</p>'+
+    panel(lever('ch3','Child benefits')+lever('ch1','Education')+lever('ch4','Employment Insurance'))+note('Only EI benefits the Ledger can assign by age are included.')
+  }else if(step===3){
+   const zero=Math.abs(cost)<.05,save=cost<0
+   body=title(zero?'Your choices balance in 2050':save?'What would you do with the savings?':'How would you pay for your choices?')+
+    '<p>'+(zero?'There is no material amount left to finance in 2050.':('Your plan '+(save?'saves ':'costs ')+amount(cost)+' annually by 2050 before financing.'))+'</p>'+
+    panel('<h3>'+(save?'Use savings to':'Cover costs through')+'</h3>'+
+    options('fund',[[2,save?'Reduce borrowing':'Borrowing'],[0,save?'Cut taxes on earnings':'Higher taxes on earnings'],[1,save?'Cut federal income tax bills':'Higher federal income tax bills'],...(q.r===3?[[3,'Equal change per resident']]:[])],q.r)+
+    (q.r===2?note('All savings or costs flow through to borrowing.'):slider('portion','Share applied to taxes')+note('The rest changes borrowing. '+(q.r===0?'The adjustment is proportional to earnings, including those of working seniors.':q.r===1?'The adjustment is proportional to existing federal income tax bills.':'')))+
+    '<div data-balance></div>')+note('Financing applies each year. Interest reflects earlier changes in borrowing.')
+  }else{
+   body=title('Your Canada in 2050')+
+    '<p>The gap compares the average value of public benefits and services received, less taxes paid, for seniors and working-age adults.</p>'+
+    panel(row('Annual gap under current policies',cad28(gap.base))+row('Annual gap under your plan',cad28(gap.plan))+
+    '<h3 style="margin-top:20px">Annual change in net benefits per person</h3>'+net.map((v,i)=>row(N[i],sign(v))).join('')+
+    note('Positive means more in benefits and services or less in taxes. Services are valued at cost.')+
+    row('Annual borrowing change, including interest',money16(borrowing))+row('Total debt change by 2050',money16(r.stock)))+
+    '<div class="line73">'+btn('Edit choices','go:0')+btn('Copy results','copyResults','class="next73"')+btn('Explore the details','details')+'</div>'+
+    '<div id="copy73" role="status"></div><details><summary>Share or download</summary><div class="line73">'+btn('Copy plan link','copyPlan')+btn('Share on X ↗','tweet')+btn('Download CSV','export')+'</div></details>'
+  }
+
+  if(step===4){
+   const actions=[]
+   if(q.age!==65)actions.push('OAS and GIS starting age of '+q.age)
+   if(q.o!==90997||q.rate!==15)actions.push('OAS recovery of '+q.rate+'% above '+cad28(q.o))
+   q.c.forEach((v,i)=>{if(v)actions.push(programNames[i]+' '+(v>0?'+':'')+v+'%')})
+   if(q.w)actions.push('Tax on earnings '+q.w+'% of pay')
+   if(q.f)actions.push('Federal income tax bills '+(q.f>0?'+':'')+q.f+'%')
+   if(q.productivity)actions.push('Health services per dollar '+(q.productivity>0?'+':'')+q.productivity+'%')
+   if(actions.length)body+='<details><summary>Review my choices</summary><ul>'+actions.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+note(q.r===2?'Changes flow through to borrowing.':q.a+'% financed through '+['taxes on earnings','federal income tax bills','','equal tax changes per resident'][q.r]+'. The rest changes borrowing.')+'</details>'
+  }
+  guide.innerHTML='<div class="steps73" role="group" aria-label="Budget steps">'+labels.map((l,i)=>btn(l,'go:'+i,i===step?'aria-current="step"':'')).join('')+'</div>'+
+   ((q.w||q.f||q.productivity||q.i!==2||q.x!==30||q.s!=='M1'||q.rate!==15||q.v!==19||q.y!==2050)?'<div class="accent73">Advanced settings apply. Guided always shows 2050. '+btn('Review settings','advanced')+'</div>':'')+
+   body+'<p class="accent73" data-delta></p>'+
+   '<div class="foot73 line73">'+(step?btn('← Back','go:'+(step-1)):btn('View results','go:4'))+
+   (step<4?btn(step===3?'See results →':'Next · '+labels[step+1]+' →','go:'+(step+1),'class="next73"'):'')+'</div>'+
+   note('Annual estimates in 2024 dollars. The cost or savings figure includes manual tax changes before financing. Borrowing includes interest.')+
+   (restore49?btn('Undo replacement','undo'):'')
+  update()
+  if(jump){guide.scrollIntoView({block:'start'});guide.querySelector('h2').focus({preventScroll:true})}
+ }
+ function switchMode(on,jump=false){
+  mode=on
+  root.classList.toggle('guiding',on)
+  el('guided73').setAttribute('aria-pressed',String(on))
+  el('advanced73').setAttribute('aria-pressed',String(!on))
+  if(on)render(jump)
+  else if(jump)header.scrollIntoView()
+ }
+ el('guided73').onclick=()=>{if(online66&&location.hash){history.replaceState(null,'',planLink64(getQ(),el('view20').value).replace('https://generationalledger.ca',''));routed66=location.href}switchMode(true)}
+ el('advanced73').onclick=()=>switchMode(false)
+ el('reset73').onclick=()=>{el('clear').click();step=0;if(mode)render(true)}
+ function setField(id,v){
+  if((id==='age50'||id==='thresholdOas')&&num('ch2')&&v!==num(id)){
+   if(!confirm('This will reset your OAS and GIS payment adjustment. Continue?'))return false
+   remember49()
+  }
+  if(id==='fund'||id==='portion'){
+   const fund=id==='fund'?v:num('fund'),portion=id==='portion'?v:num('portion')
+   if(portion===100&&((fund===0&&num('earn'))||(fund===1&&num('bill')))){
+    if(!confirm('Full tax financing will replace your manual change to this tax. Continue?'))return false
+    remember49()
+   }
+  }
+  el(id).value=v
+  el(id).dispatchEvent(new Event('input',{bubbles:true}))
+  return true
+ }
+ guide.oninput=e=>{
+  const id=e.target.dataset.field
+  if(!id)return
+  if(!setField(id,+e.target.value))e.target.value=num(id)
+  if(e.target.type==='range')update()
+  else{render();guide.querySelector('[data-field="'+id+'"]')?.focus({preventScroll:true})}
+ }
+ guide.onclick=e=>{
+  const button=e.target.closest('[data-act]')
+  if(!button)return
+  const [action,raw]=button.dataset.act.split(':'),v=+raw
+  if(action==='go'){step=v;render(true);return}
+  if(action==='advanced'){switchMode(false,true);return}
+  if(action==='details'){switchMode(false);el('yourResults').scrollIntoView();focus24(el('yourResults'));return}
+  if(action==='undo'){el('undo49').click();render(true);return}
+  if(action==='example'){replace49(examples49[v]);render(true);return}
+  const share={copyPlan:'sharePlan',copyResults:'shareResults28',tweet:'intent64',export:'savePlan'}[action]
+  if(share){
+   el('planStatus').textContent=''
+   const selected=getQ(),rows=plan16(selected).rows
+   try{
+    shareBudget64({...selected,y:2050},rows)
+    el(share).click()
+   }finally{shareBudget64(selected,rows)}
+   return
+  }
+  if(button.getAttribute('aria-pressed')==='true')return
+  const value=action.startsWith('ch')?Math.max(1,Math.abs(num(action))||5)*v:v
+  if(setField(action,value)){
+   render()
+   guide.querySelector('[data-act="'+action+':'+v+'"]')?.focus({preventScroll:true})
+  }
+ }
+ new MutationObserver(()=>{if(mode&&el('copy73'))el('copy73').textContent=el('planStatus').textContent}).observe(el('planStatus'),{childList:true,subtree:true,characterData:true})
+ root.addEventListener('ledger-route',()=>{
+  const anchor=location.hash.slice(1).split('?')[0]
+  if(anchor&&anchor!=='build')switchMode(false)
+  else if(location.hash.includes('?')){step=4;switchMode(true)}
+  else{if(!mode)step=0;switchMode(true)}
+ })
+ const anchor=location.hash.slice(1).split('?')[0]
+ if(root.isConnected&&location.hash.includes('?'))step=4
+ switchMode(!root.isConnected||!anchor||anchor==='build')
 })()
