@@ -2101,7 +2101,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  body.inChat72 nav{position:static}
  #chat72{outline:none}
  #form57{position:relative}
- #notice72{display:none;position:absolute;top:100%;left:0;width:100%;font:500 13px/1.35 system-ui;letter-spacing:0;text-transform:none;color:white;z-index:10;background:#002977;padding:7px 9px;border-radius:0 0 5px 5px}
+ #notice72{display:none;position:absolute;top:100%;left:0;width:100%;font:500 13px/1.35 "DM Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:white;z-index:10;background:#002977;padding:7px 9px;border-radius:0 0 5px 5px}
  #form57:focus-within #notice72{display:block}
  #return72{margin:12px 0}
  `
@@ -2236,7 +2236,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  #main24 #build.guiding > :is(#approaches,#options52,.planner),#main24 #build:not(.guiding) #guide73,#build:not(.guiding) #strip73{display:none!important}
  #build #modes73,#build #guide73 .line73{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
  #build #modes73{margin:12px 0 18px}
- #build #modes73 button,#build #guide73 button{border:1px solid #b5c4da;background:white;color:#002a79;font:600 16px/1.3 system-ui;padding:11px 15px;border-radius:6px;min-height:44px;text-align:center;cursor:pointer;box-shadow:none}
+ #build #modes73 button,#build #guide73 button{border:1px solid #b5c4da;background:white;color:#002a79;font:600 16px/1.3 "DM Sans",system-ui,sans-serif;padding:11px 15px;border-radius:6px;min-height:44px;text-align:center;cursor:pointer;box-shadow:none}
  #build #modes73 button[aria-pressed=true],#build #guide73 button:is([aria-pressed=true],.next73){background:#002a79;color:white;border-color:#002a79}
  #build :is(#guide73,#modes73) button:hover{border-color:#002a79;text-decoration:underline}
  #build:not(.guiding) #reset73{display:none}
@@ -2244,7 +2244,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  #build #strip73{display:grid;grid-template-columns:repeat(3,1fr);background:#002a79;color:white;padding:15px 8px;position:sticky;top:54px;z-index:1;border-radius:8px}
  #build #strip73 div{padding:0 15px;font:500 14px/1.3 system-ui}
  #build #strip73 div+div{border-left:1px solid #7894c7}
- #build #strip73 b{display:block;font:600 clamp(21px,2vw,26px)/1.3 system-ui;font-variant-numeric:tabular-nums}
+ #build #strip73 b{display:block;font:600 clamp(21px,2vw,26px)/1.3 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
  #build #guide73{max-width:820px;margin:12px auto 40px;scroll-margin-top:112px}
  #main24 #build #guide73 .steps73{padding:0;margin-top:0}
  #build #guide73 .steps73{display:flex;gap:5px;margin:0 0 20px}
@@ -2253,7 +2253,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
  #build #guide73 .steps73 button{flex:1;padding:8px 2px;background:transparent;color:#435679;border:0;border-radius:0;border-top:4px solid #cbd5e3;font-size:15px}
  #build #guide73 .steps73 button[aria-current]{color:#002a79;border-color:#002a79}
  #build #guide73 h2{font:normal clamp(26px,3vw,34px)/1.14 Georgia;color:#002a79;margin:0 0 10px}
- #build #guide73 h3{font:650 17px/1.35 system-ui;margin:0 0 8px}
+ #build #guide73 h3{font:650 17px/1.35 "DM Sans",system-ui,sans-serif;margin:0 0 8px}
  #build #guide73 p{margin:7px 0 12px;font-size:16px;line-height:1.45}
  #build #guide73 .panel73{background:white;border:1px solid #ccd6e3;border-radius:9px;padding:18px 22px;margin:14px 0}
  #build #guide73 .item73+.item73{margin-top:16px;padding-top:15px;border-top:1px solid #d6dfeb}
